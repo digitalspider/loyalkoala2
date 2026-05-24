@@ -1,0 +1,22 @@
+{
+  "name": "loyalkoala-db",
+  "version": "1.0.0",
+  "description": "Local Koala DB",
+  "main": "index.js",
+  "scripts": {
+    "start": "knex migrate:rollback && knex migrate:latest && knex seed:run",
+    "rollback": "knex migrate:rollback",
+    "migrate": "knex migrate:latest",
+    "seed": "knex seed:run",
+    "test": "jest"
+  },
+  "author": "dvittor@gmail.com",
+  "license": "ISC",
+  "devDependencies": {
+    "dotenv": "^17.4.2",
+    "knex": "^3.2.10",
+    "pg": "^8.21.0",
+    "postgres": "^3.4.9",
+    "cross-env": "^7.0.3"
+  }
+}

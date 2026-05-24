@@ -1,0 +1,86 @@
+import express from "express";
+import { validate as uuidValidate } from "uuid";
+import * as queries from "./queries.js";
+
+const app = express();
+const port = process.env.PORT || 9000;
+
+const { USERS, GROUPS } = queries.TABLE_NAMES;
+
+function getTableName(entity) {
+  switch (entity) {
+    case "user": return USERS;
+    case "group": return GROUPS;
+    default: return null;
+  }
+}
+
+app.get("/", async (request, response) => {
+  const html = `Welcome to Loyal Koala<br/>
+    <a href="/admin/users">Admin Users</a><br/>
+    <a href="/user/ab400008-3f37-4fce-b7e7-d28de4529b67">User 1</a><br/>
+    <a href="/user?email=user2@loyalkoala.com">User 2</a><br/>`;
+  response.send(html);
+});
+
+app.get("/admin/users", async (request, response) => {
+  const users = await queries.getAll(USERS);
+  response.json(users);
+});
+
+app.get("/user", async (request, response) => {
+  const { email } = request.query;
+  if (!email) {
+    response.status(400).json({ error: "Email query parameter is required" });
+    return;
+  }
+  const user = await queries.findByEmail(email);
+  if (!user) {
+    response.status(404).json({ error: "User not found" });
+    return;
+  }
+  response.json(user);
+});
+
+app.get("/:entity/:id", async (request, response) => {
+  const { entity, id } = request.params;
+  if (!id || uuidValidate(id) === false) {
+    response.status(400).json({ error: "Invalid ID" });
+    return;
+  }
+  const tableName = getTableName(entity);
+  if (!tableName) {
+    response.status(400).json({ error: "Invalid entity" });
+    return;
+  }
+
+  const result = await queries.findOne(tableName, id);
+  if (!result) {
+    response.status(404).json({ error: `${entity} not found` });
+    return;
+  }
+  response.json(result);
+});
+
+app.get("/:entity", async (request, response) => {
+  const { entity } = request.params;
+  const { name } = request.query;
+  const tableName = getTableName(entity);
+  if (!tableName) {
+    response.status(400).json({ error: "Invalid entity" });
+    return;
+  }
+  if (!name) {
+    const results = await queries.getAll(tableName);
+    response.json(results);
+    return;
+  }
+  const result = await queries.findByName(tableName, name);
+  if (!result) {
+    response.status(404).json({ error: `${entity} not found` });
+    return;
+  }
+  response.json(result);
+});
+
+app.listen(port, () => console.log(`listening on port: ${port}`));
