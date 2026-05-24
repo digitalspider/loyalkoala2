@@ -24,7 +24,9 @@ app.get("/", async (request, response) => {
   const html = `Welcome to Loyal Koala<br/>
     <a href="/admin/users">Admin Users</a><br/>
     <a href="/user/ab400008-3f37-4fce-b7e7-d28de4529b67">User 1</a><br/>
-    <a href="/user?email=user2@loyalkoala.com">User 2</a><br/>`;
+    <a href="/user?email=user2@loyalkoala.com">User 2</a><br/>
+    <a href="/group">List Groups</a><br/>
+    <a href="/group?name=groupB">Group B</a><br/>`;
   response.send(html);
 });
 
