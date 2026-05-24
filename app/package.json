@@ -17,9 +17,8 @@
     "knex": "^3.2.10",
     "pg": "^8.21.0",
     "postgres": "^3.4.9",
-    "uuid": "^14.0.0"
+    "cross-env": "^7.0.3"
   },
   "devDependencies": {
-    "cross-env": "^7.0.3"
   }
 }

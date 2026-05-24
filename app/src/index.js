@@ -1,5 +1,4 @@
 import express from "express";
-import { validate as uuidValidate } from "uuid";
 import * as queries from "./queries.js";
 
 const app = express();
@@ -14,6 +13,12 @@ function getTableName(entity) {
     default: return null;
   }
 }
+
+function uuidValidate(id) {
+  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  return uuidRegex.test(id);
+}
+
 
 app.get("/", async (request, response) => {
   const html = `Welcome to Loyal Koala<br/>

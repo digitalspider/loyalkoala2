@@ -12,11 +12,10 @@
   },
   "author": "dvittor@gmail.com",
   "license": "ISC",
-  "devDependencies": {
+  "dependencies": {
     "dotenv": "^17.4.2",
     "knex": "^3.2.10",
     "pg": "^8.21.0",
-    "postgres": "^3.4.9",
     "cross-env": "^7.0.3"
   }
 }
