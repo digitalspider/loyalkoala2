@@ -38,6 +38,21 @@ export async function findByName(tableName = TABLE_NAMES.GROUPS, name) {
   return entity.map((e) => sanitizeResult(tableName, entity));
 }
 
+export async function updateOne(tableName = TABLE_NAMES.GROUPS, id, data) {
+  if (!id) return null;
+  if (!data || Object.keys(data).length === 0) return null;
+  const { id: _id, ...updateData } = data; // remove id from data
+  const entity = await database(tableName).where({ id }).update(updateData).returning("*");
+  if (!entity) return null;
+  return sanitizeResult(tableName, entity);
+}
+
+export async function deleteOne(tableName = TABLE_NAMES.GROUPS, id) {
+  if (!id) return null;
+  const entity = await database(tableName).where({ id }).del().returning("*");
+  return sanitizeResult(tableName, entity);
+}
+
 function sanitizeResult(tableName, entity) {
   if (tableName === TABLE_NAMES.USERS) {
     const { password, ...sanitizedUser } = entity;
