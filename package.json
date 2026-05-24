@@ -1,0 +1,9 @@
+{
+  "name": "loyalkoala",
+  "version": "1.0.0",
+  "description": "Local Koala",
+  "main": "index.js",
+  "workspaces": ["db", "app"],
+  "author": "dvittor@gmail.com",
+  "license": "ISC"
+}
