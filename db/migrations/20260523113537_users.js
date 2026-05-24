@@ -11,8 +11,9 @@ exports.up = function(knex) {
         table.string('password').notNullable()
         table.string('name')
         table.string('roles')
+        table.uuid('created_by').nullable().references('id').inTable(tableName)
         table.timestamps(true, true)
-    })
+    });
 };
 
 /**

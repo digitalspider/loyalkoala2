@@ -11,6 +11,7 @@ exports.up = function(knex) {
         table.string('description')
         table.string('domain')
         table.string('parent').references('groups.name').onDelete('SET NULL')
+        table.uuid('created_by').nullable().references('id').inTable('users');
         table.timestamps(true, true)
     })
 };

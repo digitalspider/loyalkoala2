@@ -15,6 +15,7 @@ function getTableName(entity) {
 }
 
 function uuidValidate(id) {
+  if (!id) return false;
   const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   return uuidRegex.test(id);
 }
@@ -38,13 +39,11 @@ app.get("/admin/users", async (request, response) => {
 app.get("/user", async (request, response) => {
   const { email } = request.query;
   if (!email) {
-    response.status(400).json({ error: "Email query parameter is required" });
-    return;
+    return response.status(400).json({ error: "Email query parameter is required" });
   }
   const user = await queries.findByEmail(email);
   if (!user) {
-    response.status(404).json({ error: "User not found" });
-    return;
+    return response.status(404).json({ error: "User not found" });
   }
   response.json(user);
 });
@@ -53,18 +52,23 @@ app.get("/:entity/:id", async (request, response) => {
   const { entity, id } = request.params;
   const tableName = getTableName(entity);
   if (!tableName) {
-    response.status(400).json({ error: "Invalid entity" });
-    return;
+    return response.status(400).json({ error: "Invalid entity" });
   }
-  if (!id || !uuidValidate(id)) {
-    response.status(400).json({ error: "Invalid ID" });
-    return;
+  if (!uuidValidate(id)) {
+    return response.status(400).json({ error: "Invalid ID" });
   }
 
   const result = await queries.findOne(tableName, id);
   if (!result) {
-    response.status(404).json({ error: `${entity} not found` });
-    return;
+    return response.status(404).json({ error: `${entity} not found` });
+  }
+  if (entity === "user") {
+    const groups = await queries.getGroupsByUserId(id);
+    result.groups = groups;
+  }
+  if (entity === "group") {
+    const users = await queries.getUsersByGroupId(id);
+    result.users = users;
   }
   response.json(result);
 });
@@ -74,18 +78,23 @@ app.get("/:entity", async (request, response) => {
   const { name } = request.query;
   const tableName = getTableName(entity);
   if (!tableName) {
-    response.status(400).json({ error: "Invalid entity" });
-    return;
+    return response.status(400).json({ error: "Invalid entity" });
   }
   if (!name) {
     const results = await queries.getAll(tableName);
-    response.json(results);
-    return;
+    return response.json(results);
   }
   const result = await queries.findByName(tableName, name);
   if (!result) {
-    response.status(404).json({ error: `${entity} not found` });
-    return;
+    return response.status(404).json({ error: `${entity} not found` });
+  }
+  if (entity === "user") {
+    const groups = await queries.getGroupsByUserId(result.id);
+    result.groups = groups;
+  }
+  if (entity === "group") {
+    const users = await queries.getUsersByGroupId(result.id);
+    result.users = users;
   }
   response.json(result);
 });
@@ -94,17 +103,14 @@ app.patch("/:entity/:id", async (request, response) => {
   const { entity, id } = request.params;
   const tableName = getTableName(entity);
   if (!tableName) {
-    response.status(400).json({ error: "Invalid entity" });
-    return;
+    return response.status(400).json({ error: "Invalid entity" });
   }
-  if (!id || !uuidValidate(id)) {
-    response.status(400).json({ error: "Invalid ID" });
-    return;
+  if (!uuidValidate(id)) {
+    return response.status(400).json({ error: "Invalid ID" });
   }
-  const result = await queries.findOne(tableName, id);
-  if (!result) {
-    response.status(404).json({ error: `${entity} not found` });
-    return;
+  const found = await queries.findOne(tableName, id);
+  if (!found) {
+    return response.status(404).json({ error: `${entity} not found` });
   }
   const { body } = request;
   const result = await queries.updateOne(tableName, id, body);
@@ -115,17 +121,14 @@ app.delete("/:entity/:id", async (request, response) => {
   const { entity, id } = request.params;
   const tableName = getTableName(entity);
   if (!tableName) {
-    response.status(400).json({ error: "Invalid entity" });
-    return;
+    return response.status(400).json({ error: "Invalid entity" });
   }
-  if (!id || !uuidValidate(id)) {
-    response.status(400).json({ error: "Invalid ID" });
-    return;
+  if (!uuidValidate(id)) {
+    return response.status(400).json({ error: "Invalid ID" });
   }
-  const result = await queries.findOne(tableName, id);
-  if (!result) {
-    response.status(404).json({ error: `${entity} not found` });
-    return;
+  const found = await queries.findOne(tableName, id);
+  if (!found) {
+    return response.status(404).json({ error: `${entity} not found` });
   }
   const result = await queries.deleteOne(tableName, id);
   response.json(result);

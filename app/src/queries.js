@@ -12,6 +12,14 @@ export const TABLE_NAMES = {
 
 const MAX_RESULTS = 10;
 
+function sanitizeResult(tableName, entity) {
+  if (tableName === TABLE_NAMES.USERS) {
+    const { password, ...sanitizedUser } = entity;
+    return sanitizedUser;
+  }
+  return entity;
+}
+
 export async function getAll(tableName = TABLE_NAMES.USERS) {
   const users = await database(tableName).limit(MAX_RESULTS);
   return users.map((user) => sanitizeResult(tableName, user));
@@ -33,9 +41,9 @@ export async function findByEmail(email) {
 
 export async function findByName(tableName = TABLE_NAMES.GROUPS, name) {
   if (!name) return null;
-  const entity = await database(tableName).where({ name });
+  const entity = await database(tableName).where({ name }).first();
   if (!entity) return null;
-  return entity.map((e) => sanitizeResult(tableName, entity));
+  return sanitizeResult(tableName, entity);
 }
 
 export async function updateOne(tableName = TABLE_NAMES.GROUPS, id, data) {
@@ -53,10 +61,20 @@ export async function deleteOne(tableName = TABLE_NAMES.GROUPS, id) {
   return sanitizeResult(tableName, entity);
 }
 
-function sanitizeResult(tableName, entity) {
-  if (tableName === TABLE_NAMES.USERS) {
-    const { password, ...sanitizedUser } = entity;
-    return sanitizedUser;
-  }
-  return entity;
+export async function getGroupsByUserId(userId) {
+  if (!userId) return null;
+  const groups = await database(TABLE_NAMES.GROUPS)
+    .join(TABLE_NAMES.USER_GROUPS, `${TABLE_NAMES.GROUPS}.id`, '=', `${TABLE_NAMES.USER_GROUPS}.group_id`)
+    .where(`${TABLE_NAMES.USER_GROUPS}.user_id`, userId)
+    .select(`${TABLE_NAMES.GROUPS}.*`);
+  return groups.map((group) => sanitizeResult(TABLE_NAMES.GROUPS, group));
+}
+
+export async function getUsersByGroupId(groupId) {
+  if (!groupId) return null;
+  const users = await database(TABLE_NAMES.USERS)
+    .join(TABLE_NAMES.USER_GROUPS, `${TABLE_NAMES.USERS}.id`, '=', `${TABLE_NAMES.USER_GROUPS}.user_id`)
+    .where(`${TABLE_NAMES.USER_GROUPS}.group_id`, groupId)
+    .select(`${TABLE_NAMES.USERS}.*`);
+  return users.map((user) => sanitizeResult(TABLE_NAMES.USERS, user));
 }
